@@ -6,13 +6,15 @@ const useAdminNotifications = (token) => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) {
+      console.error("Socket: Super Admin token is missing");
+      return;
+    }
 
     socket.auth = { token };
 
     const handleNotification = (data) => {
       setNotifications((previous) => {
-        // Avoid duplicate notifications
         if (previous.some((item) => item.id === data.id)) {
           return previous;
         }
@@ -28,10 +30,23 @@ const useAdminNotifications = (token) => {
       });
     };
 
+    const handleConnect = () => {
+      console.log("Super Admin Socket Connected:", socket.id);
+    };
+
+    const handleConnectError = (error) => {
+      console.error("Super Admin Socket Error:", error.message);
+    };
+
+    socket.on("connect", handleConnect);
+    socket.on("connect_error", handleConnectError);
     socket.on("admin-login-notification", handleNotification);
+
     socket.connect();
 
     return () => {
+      socket.off("connect", handleConnect);
+      socket.off("connect_error", handleConnectError);
       socket.off("admin-login-notification", handleNotification);
       socket.disconnect();
     };
