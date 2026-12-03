@@ -12,26 +12,46 @@ function SuperAdminDashboard() {
   const [savedNotifications, setSavedNotifications] = useState([]);
   const [loadingNotifications, setLoadingNotifications] = useState(true);
   const [notificationError, setNotificationError] = useState("");
+  const [adminCountError, setAdminCountError] = useState("");
+
+  // Always retrieve the latest JWT token
+  const getAuthHeaders = () => {
+    const currentToken = localStorage.getItem("token");
+
+    return currentToken
+      ? { Authorization: `Bearer ${currentToken}` }
+      : {};
+  };
 
   const { notifications, clearNotifications } =
     useAdminNotifications(token);
 
-  // Fetch Admin count
+  // Fetch total Admin count
   useEffect(() => {
     const fetchAdminCount = async () => {
       try {
+        setAdminCountError("");
+
         const response = await fetch(
           "https://admin-login-system.onrender.com/api/auth/admins",
-          { credentials: "include" }
+          {
+            credentials: "include",
+            headers: getAuthHeaders(),
+          }
         );
 
         const data = await response.json();
 
-        if (response.ok) {
-          setAdminsCount(data.count);
+        if (!response.ok) {
+          console.error("ADMIN COUNT API ERROR:", response.status, data);
+          throw new Error(data.message || "Failed to fetch Admin count");
         }
+
+        console.log("ADMIN COUNT SUCCESS:", data);
+        setAdminsCount(data.count ?? 0);
       } catch (error) {
         console.error("Failed to fetch Admin count:", error);
+        setAdminCountError(error.message);
       }
     };
 
@@ -45,17 +65,23 @@ function SuperAdminDashboard() {
 
       const response = await fetch(
         "https://admin-login-system.onrender.com/api/notifications",
-        { credentials: "include" }
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
       );
 
       const data = await response.json();
 
       if (!response.ok) {
+        console.error("NOTIFICATION API ERROR:", response.status, data);
         throw new Error(data.message || "Failed to fetch notifications");
       }
 
-      setSavedNotifications(data.notifications);
+      console.log("NOTIFICATION API SUCCESS:", data);
+      setSavedNotifications(data.notifications || []);
     } catch (error) {
+      console.error("Failed to fetch notifications:", error);
       setNotificationError(error.message);
     } finally {
       setLoadingNotifications(false);
@@ -82,14 +108,16 @@ function SuperAdminDashboard() {
     })),
   ].filter(
     (item, index, array) =>
-      array.findIndex((notification) => notification.id === item.id) === index
+      array.findIndex(
+        (notification) => notification.id === item.id
+      ) === index
   );
 
   const unreadCount = allNotifications.filter(
     (notification) => !notification.isRead
   ).length;
 
-  // Mark all as read
+  // Mark all notifications as read
   const handleMarkAllRead = async () => {
     try {
       const response = await fetch(
@@ -97,13 +125,16 @@ function SuperAdminDashboard() {
         {
           method: "PATCH",
           credentials: "include",
+          headers: getAuthHeaders(),
         }
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to mark notifications as read");
+        throw new Error(
+          data.message || "Failed to mark notifications as read"
+        );
       }
 
       clearNotifications();
@@ -125,6 +156,7 @@ function SuperAdminDashboard() {
         {
           method: "DELETE",
           credentials: "include",
+          headers: getAuthHeaders(),
         }
       );
 
@@ -183,7 +215,11 @@ function SuperAdminDashboard() {
                 <div className="stat-icon">♙</div>
               </div>
 
-              <span>Registered Admin accounts</span>
+              <span>
+                {adminCountError
+                  ? adminCountError
+                  : "Registered Admin accounts"}
+              </span>
             </div>
 
             <div className="stat-card">
@@ -258,9 +294,13 @@ function SuperAdminDashboard() {
 
             <div className="notification-list">
               {loadingNotifications ? (
-                <p className="notification-empty">Loading notifications...</p>
+                <p className="notification-empty">
+                  Loading notifications...
+                </p>
               ) : notificationError ? (
-                <p className="notification-empty">{notificationError}</p>
+                <p className="notification-empty">
+                  {notificationError}
+                </p>
               ) : allNotifications.length === 0 ? (
                 <div className="notification-empty">
                   <div className="empty-icon">♧</div>
