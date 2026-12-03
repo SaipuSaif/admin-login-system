@@ -1,19 +1,42 @@
 
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
 const protect = async (req, res, next) => {
   try {
-    if (!req.session || !req.session.userId) {
+    let userId = null;
+
+    // 1. Check JWT token first
+    const authHeader = req.headers.authorization;
+
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const token = authHeader.split(" ")[1];
+
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        userId = decoded.id;
+      } catch (error) {
+        return res.status(401).json({
+          message: "Invalid or expired token. Please login again.",
+        });
+      }
+    }
+
+    // 2. Fall back to session authentication
+    if (!userId && req.session && req.session.userId) {
+      userId = req.session.userId;
+    }
+
+    if (!userId) {
       return res.status(401).json({
         message: "Access denied. Please login first.",
       });
     }
 
-    const user = await User.findById(req.session.userId).select("-password");
+    // 3. Find user in database
+    const user = await User.findById(userId).select("-password");
 
     if (!user) {
-      req.session.destroy(() => {});
-
       return res.status(401).json({
         message: "User not found. Please login again.",
       });
