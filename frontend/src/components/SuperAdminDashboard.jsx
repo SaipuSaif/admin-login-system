@@ -21,7 +21,7 @@ function SuperAdminDashboard() {
     const fetchAdminCount = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/auth/admins",
+          "https://admin-login-system.onrender.com/api/auth/admins",
           { credentials: "include" }
         );
 
@@ -44,7 +44,7 @@ function SuperAdminDashboard() {
       setNotificationError("");
 
       const response = await fetch(
-        "http://localhost:5000/api/notifications",
+        "https://admin-login-system.onrender.com/api/notifications",
         { credentials: "include" }
       );
 
@@ -93,7 +93,7 @@ function SuperAdminDashboard() {
   const handleMarkAllRead = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/notifications/read-all",
+        "https://admin-login-system.onrender.com/api/notifications/read-all",
         {
           method: "PATCH",
           credentials: "include",
@@ -121,7 +121,7 @@ function SuperAdminDashboard() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/notifications/clear-all",
+        "https://admin-login-system.onrender.com/api/notifications/clear-all",
         {
           method: "DELETE",
           credentials: "include",

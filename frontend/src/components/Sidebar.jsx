@@ -56,7 +56,7 @@ function Sidebar() {
   // Logout using server-side session
   const handleLogout = async () => {
     try {
-      await fetch("http://localhost:5000/api/auth/logout", {
+      await fetch("https://admin-login-system.onrender.com/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });

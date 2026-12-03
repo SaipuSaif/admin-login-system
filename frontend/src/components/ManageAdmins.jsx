@@ -19,7 +19,7 @@ function ManageAdmins() {
       setError("");
 
       const response = await fetch(
-        "http://localhost:5000/api/auth/admins",
+        "https://admin-login-system.onrender.com/api/auth/admins",
         { credentials: "include" }
       );
 
@@ -44,7 +44,7 @@ function ManageAdmins() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/create-admin",
+        "https://admin-login-system.onrender.com/api/auth/create-admin",
         {
           method: "POST",
           credentials: "include",
@@ -82,7 +82,7 @@ function ManageAdmins() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/admins/${adminId}`,
+        `https://admin-login-system.onrender.com/api/auth/admins/${adminId}`,
         {
           method: "DELETE",
           credentials: "include",
