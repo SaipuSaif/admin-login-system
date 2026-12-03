@@ -9,17 +9,27 @@ function AdminDashboard() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          throw new Error("Please login again. Authentication token not found.");
+        }
+
         const response = await fetch(
           "https://admin-login-system.onrender.com/api/auth/profile",
           {
+            method: "GET",
             credentials: "include",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.message);
+          throw new Error(data.message || "Failed to load profile.");
         }
 
         setUser(data.user);
@@ -33,13 +43,21 @@ function AdminDashboard() {
     fetchProfile();
   }, []);
 
-  // Logout using server-side session
+  // Logout
   const handleLogout = async () => {
     try {
-      await fetch("https://admin-login-system.onrender.com/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      const token = localStorage.getItem("token");
+
+      await fetch(
+        "https://admin-login-system.onrender.com/api/auth/logout",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
@@ -54,11 +72,21 @@ function AdminDashboard() {
     : "A";
 
   if (loading) {
-    return <div className="admin-dashboard-message">Loading Dashboard...</div>;
+    return (
+      <div className="admin-dashboard-message">
+        Loading Dashboard...
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="admin-dashboard-message">Error: {error}</div>;
+    return (
+      <div className="admin-dashboard-message">
+        Error: {error}
+        <br />
+        <button onClick={handleLogout}>Back to Login</button>
+      </div>
+    );
   }
 
   return (
@@ -92,9 +120,13 @@ function AdminDashboard() {
       <main className="admin-dashboard-main">
         <div className="admin-dashboard-welcome">
           <div>
-            <p className="admin-dashboard-eyebrow">ADMINISTRATION</p>
+            <p className="admin-dashboard-eyebrow">
+              ADMINISTRATION
+            </p>
             <h1>Welcome, {user?.username}!</h1>
-            <p>Manage your account and view your profile details.</p>
+            <p>
+              Manage your account and view your profile details.
+            </p>
           </div>
 
           <div className="admin-welcome-icon">♙</div>
@@ -106,7 +138,10 @@ function AdminDashboard() {
               <h2>My Profile</h2>
               <p>Your account information</p>
             </div>
-            <span className="admin-status-badge">● Active</span>
+
+            <span className="admin-status-badge">
+              ● Active
+            </span>
           </div>
 
           <div className="admin-profile-card">
@@ -115,7 +150,9 @@ function AdminDashboard() {
             <div className="admin-profile-details">
               <h3>{user?.username}</h3>
               <p>{user?.email}</p>
-              <span className="admin-role-badge">Administrator</span>
+              <span className="admin-role-badge">
+                Administrator
+              </span>
             </div>
           </div>
 
@@ -137,7 +174,9 @@ function AdminDashboard() {
 
             <div>
               <span>Account Status</span>
-              <strong className="admin-active-text">Active</strong>
+              <strong className="admin-active-text">
+                Active
+              </strong>
             </div>
           </div>
         </section>
