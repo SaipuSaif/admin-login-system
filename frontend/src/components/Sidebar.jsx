@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 function Sidebar() {
   const [theme, setTheme] = useState(
@@ -9,6 +9,7 @@ function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Apply theme across the application
   useEffect(() => {
@@ -26,6 +27,7 @@ function Sidebar() {
     return () => window.removeEventListener("storage", syncTheme);
   }, []);
 
+  // Close mobile sidebar after navigation
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
@@ -56,16 +58,21 @@ function Sidebar() {
   // Logout using server-side session
   const handleLogout = async () => {
     try {
-      await fetch("https://admin-login-system.onrender.com/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      await fetch(
+        "https://admin-login-system.onrender.com/api/auth/logout",
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+
+      // Redirect using React Router without reloading the page
+      navigate("/login", { replace: true });
     }
   };
 
@@ -129,7 +136,7 @@ function Sidebar() {
             onClick={handleLogout}
             className="sidebar-logout-button"
           >
-            ↪  Logout
+            ↪ Logout
           </button>
         </div>
       </aside>
