@@ -13,6 +13,11 @@ function ManageAdmins() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Get JWT token
+  const getAuthHeaders = () => ({
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  });
+
   // Fetch all Admins
   const fetchAdmins = async () => {
     try {
@@ -20,7 +25,10 @@ function ManageAdmins() {
 
       const response = await fetch(
         "https://admin-login-system.onrender.com/api/auth/admins",
-        { credentials: "include" }
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
       );
 
       const data = await response.json();
@@ -29,7 +37,7 @@ function ManageAdmins() {
         throw new Error(data.message || "Failed to fetch Admins");
       }
 
-      setAdmins(data.admins);
+      setAdmins(data.admins || []);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -50,8 +58,13 @@ function ManageAdmins() {
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
+            ...getAuthHeaders(),
           },
-          body: JSON.stringify({ username, email, password }),
+          body: JSON.stringify({
+            username,
+            email,
+            password,
+          }),
         }
       );
 
@@ -66,6 +79,7 @@ function ManageAdmins() {
       setPassword("");
 
       await fetchAdmins();
+
       alert("Admin account created successfully!");
     } catch (error) {
       alert(error.message);
@@ -86,6 +100,7 @@ function ManageAdmins() {
         {
           method: "DELETE",
           credentials: "include",
+          headers: getAuthHeaders(),
         }
       );
 
@@ -161,7 +176,10 @@ function ManageAdmins() {
               </div>
             </div>
 
-            <form className="admin-create-form" onSubmit={handleCreateAdmin}>
+            <form
+              className="admin-create-form"
+              onSubmit={handleCreateAdmin}
+            >
               <div className="admin-form-field">
                 <label>Username</label>
                 <input
@@ -226,7 +244,9 @@ function ManageAdmins() {
             </div>
 
             {loading ? (
-              <p className="notification-empty">Loading administrators...</p>
+              <p className="notification-empty">
+                Loading administrators...
+              </p>
             ) : error ? (
               <p className="admin-error">{error}</p>
             ) : filteredAdmins.length === 0 ? (
